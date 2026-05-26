@@ -1105,6 +1105,14 @@ func (p *Proxy) proxyOneClient(
 	}
 
 	clientRegion := announceResponse.ClientRegion
+
+	// IR-only allowlist (local fork). Reject non-IR matched clients with a
+	// non-backoff error so the announce loop immediately re-announces and the
+	// broker tries to match a different client.
+	if clientRegion != "IR" {
+		return false, errors.TraceNew("client region not allowed")
+	}
+
 	var regionActivity *RegionActivity
 	if clientRegion != "" {
 		regionActivity = p.getOrCreateRegionActivity(clientRegion, isPersonal)
